@@ -132,11 +132,11 @@ Other selected certificates (full list with credential IDs on [virender.in/certi
 ## Latest blog posts
 
 <!-- BLOG-POST-LIST:START -->
-- [Backup Restore Drills for Small IT Teams](https://virender.in/blog/backup-restore-drills-small-it-teams.html)
-- [The One-Page Decision Memo for Busy Leaders](https://virender.in/blog/one-page-decision-memo-for-leaders.html)
-- [Vendor Onboarding Checklist for Operations Teams](https://virender.in/blog/vendor-onboarding-checklist-operations.html)
-- [Google Sheets and Apps Script Automation: Guardrails That Keep It Reliable](https://virender.in/blog/google-sheets-apps-script-automation-guardrails.html)
-- [Leading delivery with calm priorities](https://virender.in/blog/leadership-leading-delivery-with-calm-priorities.html)
+- [WhatsApp Scheduler: Handoff Rules for Operations Teams](https://virender.in/blog/whatsapp-scheduler-ops-handoff.html)
+- [Leadership Trust Packs: Turning Ops Tools Into a Weekly Brief](https://virender.in/blog/leadership-trust-pack-from-ops-tools.html)
+- [Run a Website Health Check Before You Spend on Ads](https://virender.in/blog/website-health-checker-before-paid-campaigns.html)
+- [Browser-First PDF Tools: An Honest Office Workflow](https://virender.in/blog/browser-pdf-tools-privacy-first-office-work.html)
+- [GST Invoice Generator: When the Monthly Free Limit Is Enough](https://virender.in/blog/gst-invoice-generator-monthly-free-limit.html)
 <!-- BLOG-POST-LIST:END -->
 
 [All articles](https://virender.in/blog/) · [RSS](https://virender.in/blog/feed.xml)
