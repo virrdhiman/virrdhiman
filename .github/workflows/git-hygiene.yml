@@ -1,0 +1,68 @@
+name: git-hygiene
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    if: github.event.pull_request.user.login != 'dependabot[bot]' && !startsWith(github.head_ref, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check branch name and commit metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          ai='freebuff|codebuff|cursor|claude|codex|grok|copilot|openai|anthropic|windsurf|aider|ai-agent|\[bot\]|(^|[^[:alnum:]])bot([^[:alnum:]]|$)'
+          failed=0
+
+          if printf '%s\n' "$HEAD_REF" | grep -qiE "$ai"; then
+            echo "::error::Head branch '$HEAD_REF' contains an AI/agent name. Rename it to feat/<topic> or fix/<topic>."
+            failed=1
+          fi
+
+          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/commits" \
+            --jq '.[] | [.sha, .commit.author.name + " <" + .commit.author.email + ">", .commit.committer.name + " <" + .commit.committer.email + ">", (.commit.message | @base64)] | @tsv' \
+          > commits.tsv
+
+          while IFS="$(printf '\t')" read -r sha author committer msg64; do
+            short=$(printf '%s' "$sha" | cut -c1-7)
+            msg=$(printf '%s' "$msg64" | base64 -d)
+            [ "$committer" = "$author" ] && committer=""
+            for ident in "$author" "$committer"; do
+              if [ -n "$ident" ] && printf '%s\n' "$ident" | grep -qiE "$ai"; then
+                echo "::error::$short: identity '$ident' names an AI tool."
+                failed=1
+              fi
+            done
+            if printf '%s\n' "$msg" | grep -qiE '^[[:space:]]*co-authored-by:'; then
+              echo "::error::$short: Co-authored-by trailer."
+              failed=1
+            fi
+            if printf '%s\n' "$msg" | grep -qiE '^[[:space:]]*made-with:'; then
+              echo "::error::$short: Made-with trailer."
+              failed=1
+            fi
+            if printf '%s\n' "$msg" | grep -iE '^[^[:alnum:]]*generated (with|by) ' | grep -qiE "$ai"; then
+              echo "::error::$short: 'Generated with <AI tool>' line."
+              failed=1
+            fi
+            if printf '%s\n' "$msg" | grep -iE '^[[:space:]]*[a-z-]+-by:' | grep -qiE "$ai"; then
+              echo "::error::$short: trailer naming an AI tool."
+              failed=1
+            fi
+          done < commits.tsv
+
+          if [ "$failed" -ne 0 ]; then
+            echo "Fix the branch name or reword the commits, then push again."
+            exit 1
+          fi
+          echo "Branch name and $(wc -l < commits.tsv | tr -d ' ') commit(s) are clean."
